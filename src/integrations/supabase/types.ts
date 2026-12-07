@@ -23,6 +23,7 @@ export type Database = {
           nombre_categoria: string
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           creado_por?: string | null
@@ -107,6 +108,7 @@ export type Database = {
           violencia_genero: boolean
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_civil?: string | null
           art196bis?: boolean
@@ -258,6 +260,7 @@ export type Database = {
           fecha: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           descripcion?: string | null
           fecha: string
@@ -281,6 +284,7 @@ export type Database = {
           valor: string
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           campo: string
           color?: string | null
@@ -331,6 +335,7 @@ export type Database = {
           titulo: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           borrado_en?: string | null
           borrado_por?: string | null
@@ -427,6 +432,7 @@ export type Database = {
           user_id: string
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           activo?: boolean
@@ -473,6 +479,7 @@ export type Database = {
           tribunal_id: string
           usado: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email_invitado: string
@@ -524,6 +531,7 @@ export type Database = {
           solo_admin: boolean
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           creado_por?: string | null
           created_at?: string
@@ -563,6 +571,7 @@ export type Database = {
           causa_id: string
           lista_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           agregado_por?: string | null
@@ -605,6 +614,7 @@ export type Database = {
           unidad: string | null
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           auto_fuente?: string | null
           color?: string | null
@@ -651,6 +661,7 @@ export type Database = {
           valor: number
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           causa_id?: string | null
           created_at?: string | null
@@ -705,6 +716,7 @@ export type Database = {
           tribunal_id: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -746,6 +758,7 @@ export type Database = {
           sujeto_propuesto: Json | null
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           archivo_origen?: string | null
           created_at?: string
@@ -776,51 +789,52 @@ export type Database = {
       }
       migraciones_jobs: {
         Row: {
-          archivo_meta: Json
+          archivo_meta: NonNullable<Json>
           archivo_nombre: string
           created_at: string
           error_mensaje: string | null
           estado: string
-          filas_rojas: Json
+          filas_rojas: NonNullable<Json>
           id: string
           lotes_fallidos: number
-          lotes_pendientes: Json
+          lotes_pendientes: NonNullable<Json>
           lotes_procesados: number
-          resultados: Json
+          resultados: NonNullable<Json>
           total_lotes: number
           updated_at: string
           usuario_id: string
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
-          archivo_meta?: Json
+          archivo_meta?: NonNullable<Json>
           archivo_nombre: string
           created_at?: string
           error_mensaje?: string | null
           estado?: string
-          filas_rojas?: Json
+          filas_rojas?: NonNullable<Json>
           id?: string
           lotes_fallidos?: number
-          lotes_pendientes?: Json
+          lotes_pendientes?: NonNullable<Json>
           lotes_procesados?: number
-          resultados?: Json
+          resultados?: NonNullable<Json>
           total_lotes?: number
           updated_at?: string
           usuario_id: string
           vocalia_id: string
         }
         Update: {
-          archivo_meta?: Json
+          archivo_meta?: NonNullable<Json>
           archivo_nombre?: string
           created_at?: string
           error_mensaje?: string | null
           estado?: string
-          filas_rojas?: Json
+          filas_rojas?: NonNullable<Json>
           id?: string
           lotes_fallidos?: number
-          lotes_pendientes?: Json
+          lotes_pendientes?: NonNullable<Json>
           lotes_procesados?: number
-          resultados?: Json
+          resultados?: NonNullable<Json>
           total_lotes?: number
           updated_at?: string
           usuario_id?: string
@@ -846,6 +860,7 @@ export type Database = {
           tutorial_completado: boolean
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email?: string | null
@@ -874,6 +889,7 @@ export type Database = {
           id: string
           sujeto_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descripcion?: string | null
@@ -907,6 +923,7 @@ export type Database = {
           tipo: string
           ventana: string
         }
+        ComputedFields: never
         Insert: {
           enviada_en?: string
           fecha_objetivo: string
@@ -931,17 +948,18 @@ export type Database = {
           created_at: string
           endpoint: string
           id: string
-          subscription: Json
+          subscription: NonNullable<Json>
           updated_at: string
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
           endpoint: string
           id?: string
-          subscription: Json
+          subscription: NonNullable<Json>
           updated_at?: string
           user_agent?: string | null
           user_id: string
@@ -951,7 +969,7 @@ export type Database = {
           created_at?: string
           endpoint?: string
           id?: string
-          subscription?: Json
+          subscription?: NonNullable<Json>
           updated_at?: string
           user_agent?: string | null
           user_id?: string
@@ -974,6 +992,7 @@ export type Database = {
           tribunal_id: string | null
           vocalia_id: string | null
         }
+        ComputedFields: never
         Insert: {
           alcance?: string
           cerrado_at?: string | null
@@ -1030,6 +1049,7 @@ export type Database = {
           orden: number
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estado_causa?: Database["public"]["Enums"]["estado_causa_enum"]
@@ -1081,6 +1101,7 @@ export type Database = {
           vencimiento_sjp: string | null
           violencia_genero: boolean
         }
+        ComputedFields: never
         Insert: {
           borrado_en?: string | null
           borrado_por?: string | null
@@ -1171,6 +1192,7 @@ export type Database = {
           orden: number
           tablero_id: string
         }
+        ComputedFields: never
         Insert: {
           ambito?: string
           color?: string | null
@@ -1220,6 +1242,7 @@ export type Database = {
           tablero_id: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           ambito?: string
           color?: string | null
@@ -1266,6 +1289,7 @@ export type Database = {
           orden: number
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           causa_id?: string | null
           columna_id: string
@@ -1318,6 +1342,7 @@ export type Database = {
           usuario_id: string
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1353,10 +1378,11 @@ export type Database = {
           id: string
           modo: Database["public"]["Enums"]["modo_tribunal_enum"]
           nombre: string
-          nombres_listas: Json
+          nombres_listas: NonNullable<Json>
           tipo_oficina: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           codigo_acceso?: string | null
           created_at?: string | null
@@ -1365,7 +1391,7 @@ export type Database = {
           id?: string
           modo?: Database["public"]["Enums"]["modo_tribunal_enum"]
           nombre: string
-          nombres_listas?: Json
+          nombres_listas?: NonNullable<Json>
           tipo_oficina: string
           updated_at?: string | null
         }
@@ -1377,7 +1403,7 @@ export type Database = {
           id?: string
           modo?: Database["public"]["Enums"]["modo_tribunal_enum"]
           nombre?: string
-          nombres_listas?: Json
+          nombres_listas?: NonNullable<Json>
           tipo_oficina?: string
           updated_at?: string | null
         }
@@ -1390,6 +1416,7 @@ export type Database = {
           updated_at: string
           vocalia_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           password_hash: string
@@ -1422,6 +1449,7 @@ export type Database = {
           tribunal_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           eliminado_en?: string | null
@@ -1497,9 +1525,9 @@ export type Database = {
         Returns: boolean
       }
       es_miembro_tribunal: { Args: { p_tribunal_id: string }; Returns: boolean }
-      es_superadmin: { Args: never; Returns: boolean }
+      es_superadmin: { Args: Record<PropertyKey, never>; Returns: boolean }
       listar_vocalias_papelera: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           causas_count: number
           eliminado_en: string
