@@ -881,6 +881,79 @@ export type Database = {
         }
         Relationships: []
       }
+      plantillas_plazo: {
+        Row: {
+          creado_por: string | null
+          created_at: string | null
+          dias: number
+          id: string
+          nombre: string
+          tipo_dias: string
+          titulo: string
+          tribunal_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_por?: string | null
+          created_at?: string | null
+          dias: number
+          id?: string
+          nombre: string
+          tipo_dias: string
+          titulo: string
+          tribunal_id: string
+        }
+        Update: {
+          creado_por?: string | null
+          created_at?: string | null
+          dias?: number
+          id?: string
+          nombre?: string
+          tipo_dias?: string
+          titulo?: string
+          tribunal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plantillas_plazo_tribunal_id_fkey"
+            columns: ["tribunal_id"]
+            isOneToOne: false
+            referencedRelation: "tribunales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      preferencias_lista_usuario: {
+        Row: {
+          col_order: Json | null
+          cols_custom: Json | null
+          cols_hidden: Json | null
+          id: string
+          list_key: string
+          updated_at: string | null
+          usuario_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          col_order?: Json | null
+          cols_custom?: Json | null
+          cols_hidden?: Json | null
+          id?: string
+          list_key: string
+          updated_at?: string | null
+          usuario_id?: string
+        }
+        Update: {
+          col_order?: Json | null
+          cols_custom?: Json | null
+          cols_hidden?: Json | null
+          id?: string
+          list_key?: string
+          updated_at?: string | null
+          usuario_id?: string
+        }
+        Relationships: []
+      }
       prescripciones: {
         Row: {
           created_at: string
@@ -1569,6 +1642,13 @@ export type Database = {
           p_usuario_id: string
         }
         Returns: undefined
+      }
+      superadmin_ultimo_movimiento: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          tribunal_id: string
+          ultimo_movimiento: string
+        }[]
       }
       unirse_por_codigo: { Args: { p_codigo: string }; Returns: string }
       verificar_password_vocalia: {

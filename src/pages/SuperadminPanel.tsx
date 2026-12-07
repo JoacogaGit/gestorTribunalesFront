@@ -13,6 +13,7 @@ import { useTribunalesGlobal } from "@/hooks/useSuperadminData";
 import { useSuperadminMode } from "@/context/SuperadminModeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { ordenarPorUltimoMovimiento } from "@/lib/ordenOficinas";
 import SuperadminRoles from "@/components/superadmin/SuperadminRoles";
 
 export default function SuperadminPanel() {
@@ -31,8 +32,8 @@ export default function SuperadminPanel() {
 
   const filtrados = useMemo(() => {
     const term = q.trim().toLowerCase();
-    if (!term) return activos;
-    return activos.filter((t) => t.nombre.toLowerCase().includes(term));
+    const lista = term ? activos.filter((t) => t.nombre.toLowerCase().includes(term)) : activos;
+    return ordenarPorUltimoMovimiento(lista);
   }, [activos, q]);
 
   const [vocaliasPapelera, setVocaliasPapelera] = useState<any[]>([]);

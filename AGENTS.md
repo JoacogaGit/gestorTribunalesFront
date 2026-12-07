@@ -16,3 +16,7 @@
 - Los subestados pertenecen a un estado principal (`subestados_tramite.estado_causa`) y se eligen con `patchSubestado` (`src/lib/subestadosPorEstado.ts`), porque el click derecho y la ficha deben ofrecer solo los del estado correspondiente.
 - Los nombres propios de las listas predeterminadas viven en `tribunales.nombres_listas` (jsonb por oficina), porque deben compartirse entre todos los miembros de la oficina.
 - Qué causas muestra el dashboard se decide con `esVisibleEnDashboard` (`src/lib/visibilidadDashboard.ts`) y se guarda por usuario y espacio en el navegador, porque el dashboard trae todas las causas, incluidas las terminadas.
+- La migración asistida se apaga con `MIGRACION_SUSPENDIDA` en `VocaliaWorkspace.tsx` (pantalla borrosa e inerte, sin banners de retomar), porque debe poder reactivarse sin tocar el asistente ni sus Edge Functions.
+- Las columnas visibles, propias y su orden por lista se guardan por usuario en `preferencias_lista_usuario` vía `src/lib/preferenciasLista.ts`, con localStorage solo como caché, porque deben seguir al usuario entre dispositivos.
+- Las plantillas de plazo son por oficina (`plantillas_plazo`, hook `usePlantillasPlazo`) y se aplican causa por causa desde `PlazoFormInline`, porque se comparten entre miembros y no hay aplicación masiva.
+- El "último movimiento" del panel superadmin sale de la RPC `superadmin_ultimo_movimiento` (causas + eventos, incluido borrado), porque el cliente no debe traer todos los eventos para calcularlo.

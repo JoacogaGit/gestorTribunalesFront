@@ -16,7 +16,7 @@ import CausaFormDialog from "@/components/forms/CausaFormDialog";
 
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { Filter, X, Scale, RefreshCw, CheckCircle2, HelpCircle, Eye, EyeOff, Plus } from "lucide-react";
+import { Filter, X, Scale, RefreshCw, CheckCircle2, HelpCircle, Eye, EyeOff, Plus, Lock } from "lucide-react";
 import { useCausasPorEstado } from "@/hooks/useCausasPorEstado";
 import { useCausasFlagrancia } from "@/hooks/useCausasFlagrancia";
 import { useCausasPorMarca } from "@/hooks/useCausasPorMarca";
@@ -73,6 +73,9 @@ import NuevaEstadisticaDialog from "@/components/estadisticas/NuevaEstadisticaDi
 import { parseLocalTime } from "@/lib/parseDate";
 import type { Causa } from "@/data/mockCausas";
 
+
+/** Migración asistida suspendida: la pantalla se ve borrosa y no se puede operar ni retomar. */
+const MIGRACION_SUSPENDIDA = true;
 
 const WizardMigracion = lazy(() => import("@/components/WizardMigracion"));
 
@@ -689,7 +692,7 @@ export default function VocaliaWorkspace({ onBack, user, onLogout, onUpdateUser 
             </span>
           </div>
           <div className="flex items-center gap-2">
-            {migracionStatus?.activa && view !== "migrar" && !migracionStatus.procesando && (
+            {!MIGRACION_SUSPENDIDA && migracionStatus?.activa && view !== "migrar" && !migracionStatus.procesando && (
               <button
                 type="button"
                 onClick={() => setView("migrar")}
@@ -744,7 +747,7 @@ export default function VocaliaWorkspace({ onBack, user, onLogout, onUpdateUser 
           />
         )}
 
-        {migracionStatus && view !== "migrar" && (
+        {!MIGRACION_SUSPENDIDA && migracionStatus && view !== "migrar" && (
           <MigracionFloatingBanner
             status={migracionStatus}
             vocaliaNombre={vocaliaNombre}
@@ -766,7 +769,9 @@ export default function VocaliaWorkspace({ onBack, user, onLogout, onUpdateUser 
           >
             <Suspense fallback={<VistaCargando />}>
             {view === "dashboard" && (
-              <div className="flex flex-1 min-h-0 flex-col gap-1 overflow-hidden pr-1 [&>*:not(:last-child)]:shrink-0">
+              <div className={isMobile
+                ? "flex flex-1 min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain pb-4 [&>*]:shrink-0 [&>*:last-child]:h-[80dvh] [&>*:last-child]:flex-none"
+                : "flex flex-1 min-h-0 flex-col gap-1 overflow-hidden pr-1 [&>*:not(:last-child)]:shrink-0"}>
                 <div className="flex justify-end gap-1">
                   <Button data-tour="nueva-estadistica" size="sm" variant="ghost" onClick={() => setShowNuevaEstadistica(true)} className="text-xs text-muted-foreground">
                     <Plus className="w-3.5 h-3.5 mr-1.5" /> Nueva estadística
@@ -784,7 +789,7 @@ export default function VocaliaWorkspace({ onBack, user, onLogout, onUpdateUser 
                       animate={{ opacity: 1, height: "auto", y: 0 }}
                       exit={{ opacity: 0, height: 0, y: -8 }}
                       transition={{ duration: 0.28, ease: "easeInOut" }}
-                      className="max-h-[34dvh] shrink-0 space-y-2 overflow-y-auto overscroll-contain"
+                      className={isMobile ? "shrink-0 space-y-2 overflow-hidden pb-6" : "max-h-[34dvh] shrink-0 space-y-2 overflow-y-auto overscroll-contain"}
                     >
                       {esEstudio
                         ? <KpiCardsEstudio
@@ -1319,11 +1324,15 @@ export default function VocaliaWorkspace({ onBack, user, onLogout, onUpdateUser 
             key={view === "migrar" ? "migrar-visible" : "migrar-hidden"}
             className={
               view === "migrar"
-                ? "flex-1 min-h-0 overflow-y-auto -mx-6 lg:-mx-8 px-6 lg:px-8"
+                ? `relative flex-1 min-h-0 -mx-6 lg:-mx-8 px-6 lg:px-8 ${MIGRACION_SUSPENDIDA ? "overflow-hidden" : "overflow-y-auto"}`
                 : "hidden"
             }
             aria-hidden={view !== "migrar"}
           >
+            <div
+              className={MIGRACION_SUSPENDIDA ? "h-full overflow-hidden blur-sm opacity-60 pointer-events-none select-none" : undefined}
+              {...(MIGRACION_SUSPENDIDA ? { inert: "", "aria-hidden": true } : {})}
+            >
             {view === "migrar" && <PendientesRevision vocaliaId={vocaliaId} />}
             <ErrorBoundary
               scope="local"
@@ -1339,6 +1348,18 @@ export default function VocaliaWorkspace({ onBack, user, onLogout, onUpdateUser 
                 />
               </Suspense>
             </ErrorBoundary>
+            </div>
+            {MIGRACION_SUSPENDIDA && view === "migrar" && (
+              <div className="absolute inset-0 z-10 flex items-center justify-center p-4">
+                <div role="status" className="w-full max-w-md rounded-xl border border-border bg-card p-6 text-center shadow-elevated">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                    <Lock className="h-6 w-6 text-muted-foreground" />
+                  </div>
+                  <h2 className="font-display text-lg font-bold text-foreground">Migración asistida deshabilitada temporalmente</h2>
+                  <p className="mt-2 text-sm text-muted-foreground">Para migrar tus listas, contactá con el proveedor.</p>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </main>

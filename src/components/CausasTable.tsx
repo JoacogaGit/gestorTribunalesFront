@@ -40,6 +40,7 @@ import { useProximasAnotacionesPorCausa } from "@/hooks/useProximasAnotacionesPo
 import { getSemaforoText } from "@/lib/eventoMapper";
 import { useListZoom, zoomTableClass } from "@/hooks/useListZoom";
 import { useAuth } from "@/context/AuthContext";
+import { cargarPrefsLista, guardarPrefsLista, type ColPropia, type PrefsLista } from "@/lib/preferenciasLista";
 import { supabase } from "@/integrations/supabase/client";
 import { fireCausaResync } from "@/lib/gcalSync";
 import {
@@ -708,9 +709,17 @@ export default function CausasTable({
   const [showAddCol, setShowAddCol] = useState(false);
   const [newColLabel, setNewColLabel] = useState("");
 
+  // Las preferencias de columnas se guardan por usuario en la base; localStorage queda como caché.
+  const prefsTocadas = useRef(false);
+  const guardarPrefs = (patch: Partial<PrefsLista>) => {
+    prefsTocadas.current = true;
+    if (listKey && user?.id) guardarPrefsLista(user.id, listKey, patch);
+  };
+
   const persistCustomCols = (next: { key: string; label: string }[]) => {
     setCustomCols(next);
     if (customColsKey) localStorage.setItem(customColsKey, JSON.stringify(next));
+    guardarPrefs({ cols_custom: next });
   };
 
   const addCustomCol = () => {
@@ -731,6 +740,7 @@ export default function CausasTable({
     else next.add(key);
     setHiddenCols(next);
     if (storageKey) localStorage.setItem(storageKey, JSON.stringify([...next]));
+    guardarPrefs({ cols_hidden: [...next] });
   };
 
   const customColDefs: ColDef[] = useMemo(() => customCols.map((cc) => ({
@@ -771,6 +781,46 @@ export default function CausasTable({
     try { setColumnOrder(JSON.parse(localStorage.getItem(columnOrderKey) || "[]")); }
     catch { setColumnOrder([]); }
   }, [columnOrderKey]);
+
+  // Al abrir la lista: traer las preferencias guardadas del usuario. Si todavía no
+  // tiene, se suben una sola vez las que había en este dispositivo.
+  useEffect(() => {
+    if (!listKey || !user?.id) return;
+    const uid = user.id;
+    let cancelado = false;
+    prefsTocadas.current = false;
+    const leerLocal = <T,>(k: string | null, def: T): T => {
+      if (!k) return def;
+      try { return JSON.parse(localStorage.getItem(k) || "null") ?? def; } catch { return def; }
+    };
+    cargarPrefsLista(listKey).then((prefs) => {
+      if (cancelado || prefs === undefined || prefsTocadas.current) return;
+      const kHidden = `cols-hidden-${listKey}`;
+      const kCustom = `cols-custom-${listKey}`;
+      const kOrder = `column-order:${listKey}:${uid}`;
+      if (prefs === null) {
+        guardarPrefsLista(uid, listKey, {
+          cols_hidden: leerLocal<string[]>(kHidden, []),
+          cols_custom: leerLocal<ColPropia[]>(kCustom, []),
+          col_order: leerLocal<string[]>(kOrder, []),
+        });
+        return;
+      }
+      if (prefs.cols_hidden) {
+        setHiddenCols(new Set(prefs.cols_hidden));
+        localStorage.setItem(kHidden, JSON.stringify(prefs.cols_hidden));
+      }
+      if (prefs.cols_custom) {
+        setCustomCols(prefs.cols_custom);
+        localStorage.setItem(kCustom, JSON.stringify(prefs.cols_custom));
+      }
+      if (prefs.col_order) {
+        setColumnOrder(prefs.col_order);
+        localStorage.setItem(kOrder, JSON.stringify(prefs.col_order));
+      }
+    });
+    return () => { cancelado = true; };
+  }, [listKey, user?.id]);
 
   const orderedFullColumns = useMemo(() => {
     if (columnOrder.length === 0) return fullColumns;
@@ -817,6 +867,7 @@ export default function CausasTable({
     const next = [...reorderedVisible, ...hiddenKeys];
     setColumnOrder(next);
     if (columnOrderKey) localStorage.setItem(columnOrderKey, JSON.stringify(next));
+    guardarPrefs({ col_order: next });
   };
 
   const handleHeaderSort = (key: string) => {

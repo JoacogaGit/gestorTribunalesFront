@@ -11,7 +11,7 @@ export interface TribunalGlobalRow {
   vocalias_count: number;
   miembros_count: number;
   causas_count: number;
-  /** Fecha de la última actividad: updated_at más reciente entre las causas de la oficina. */
+  /** Última actividad real: lo más reciente entre causas y anotaciones/plazos/eventos (alta, edición o borrado). */
   ultimo_movimiento: string | null;
 }
 
@@ -28,11 +28,12 @@ export function useTribunalesGlobal() {
     setLoading(true);
     setError(null);
     try {
-      const [tRes, vRes, mRes, cRes] = await Promise.all([
+      const [tRes, vRes, mRes, cRes, uRes] = await Promise.all([
         supabase.from("tribunales").select("id, nombre, codigo_acceso, created_at, eliminado_en, eliminado_por").order("nombre"),
         supabase.from("vocalias").select("id, tribunal_id"),
         supabase.from("miembros_tribunal").select("tribunal_id"),
-        supabase.from("causas").select("id, vocalia_id, updated_at").is("borrado_en", null),
+        supabase.from("causas").select("id, vocalia_id").is("borrado_en", null),
+        supabase.rpc("superadmin_ultimo_movimiento"),
       ]);
       if (tRes.error) throw tRes.error;
       if (vRes.error) throw vRes.error;
@@ -57,11 +58,10 @@ export function useTribunalesGlobal() {
         const tid = vocaliaToTribunal.get(c.vocalia_id);
         if (!tid) return;
         causasPorTribunal.set(tid, (causasPorTribunal.get(tid) ?? 0) + 1);
-        const upd = (c as { updated_at?: string | null }).updated_at ?? null;
-        if (upd) {
-          const prev = ultimoMovPorTribunal.get(tid);
-          if (!prev || upd > prev) ultimoMovPorTribunal.set(tid, upd);
-        }
+      });
+      if (uRes.error) console.error("[superadmin] último movimiento", uRes.error);
+      (uRes.data ?? []).forEach((u) => {
+        if (u.tribunal_id && u.ultimo_movimiento) ultimoMovPorTribunal.set(u.tribunal_id, u.ultimo_movimiento);
       });
 
       const rows: TribunalGlobalRow[] = (tRes.data ?? []).map((t) => ({
