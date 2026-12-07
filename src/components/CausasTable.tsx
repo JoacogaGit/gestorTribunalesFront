@@ -166,6 +166,8 @@ interface Props {
   priorityColumnKey?: string | null;
   /** Modo compacto: más filas visibles, menos alto por fila. */
   compact?: boolean;
+  /** Hide the duplicate status controls only in the dashboard toolbar. */
+  ocultarFiltrosEstado?: boolean;
 }
 
 const PAGE_SIZE = 100;
@@ -201,7 +203,7 @@ export default function CausasTable({
   onUpdateCausa, onDeleteCausa, onCreateCausa, onImportCausa, onChangeEstado, onMutated,
   onNavigateToConexa, openCausaId, onOpenedCausa, extraRowAction, priorityColumnKey,
   esAdmin = false, onToggleSecreta, listasParaAsignar, onAsignarALista,
-  compact = false,
+  compact = false, ocultarFiltrosEstado = false,
 }: Props) {
   const { vocalia: vocaliaActual } = useVocaliaActual();
   // Memoria de la vista (búsqueda, filtros, orden, página, scroll) por espacio + lista.
@@ -1040,7 +1042,7 @@ export default function CausasTable({
               <X className="w-3 h-3" /> Orden: {fullColumns.find((c) => c.key === sortBy.key)?.label} ({sortBy.dir})
             </button>
           )}
-          {opcionesEstado.length > 0 && (
+          {!ocultarFiltrosEstado && opcionesEstado.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger
                 data-tour="filtro-estado"
@@ -1071,7 +1073,7 @@ export default function CausasTable({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          {opcionesSubestado.length > 0 && (
+          {!ocultarFiltrosEstado && opcionesSubestado.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger
                 data-tour="filtro-subestado"

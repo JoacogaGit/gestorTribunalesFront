@@ -20,3 +20,5 @@
 - Las columnas visibles, propias y su orden por lista se guardan por usuario en `preferencias_lista_usuario` vía `src/lib/preferenciasLista.ts`, con localStorage solo como caché, porque deben seguir al usuario entre dispositivos.
 - Las plantillas de plazo son por oficina (`plantillas_plazo`, hook `usePlantillasPlazo`) y se aplican causa por causa desde `PlazoFormInline`, porque se comparten entre miembros y no hay aplicación masiva.
 - El "último movimiento" del panel superadmin sale de la RPC `superadmin_ultimo_movimiento` (causas + eventos, incluido borrado), porque el cliente no debe traer todos los eventos para calcularlo.
+
+- Dashboard status controls live in `DashboardVisibilidad`; `CausasTable.ocultarFiltrosEstado` only hides the duplicate toolbar UI, because dedicated lists must keep their controls and filtering logic unchanged.

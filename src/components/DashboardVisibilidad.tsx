@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Eye, EyeOff, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -5,12 +6,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CARACTERISTICAS, GRUPOS_ESTADO } from "@/lib/visibilidadDashboard";
 
 interface Props {
+  children?: ReactNode;
   ocultos: ReadonlySet<string>;
   onChange: (next: Set<string>) => void;
 }
 
 /** Botón central del dashboard para elegir qué causas se muestran y cuáles no. */
-export default function DashboardVisibilidad({ ocultos, onChange }: Props) {
+export default function DashboardVisibilidad({ ocultos, onChange, children }: Props) {
   const toggle = (id: string) => {
     const next = new Set(ocultos);
     if (next.has(id)) next.delete(id);
@@ -59,6 +61,7 @@ export default function DashboardVisibilidad({ ocultos, onChange }: Props) {
             {CARACTERISTICAS.map(fila)}
           </div>
         </div>
+        {children}
         <p className="mt-3 px-2 text-xs text-muted-foreground">
           Si destildás una característica, se ocultan todas las causas que la tengan. Tu elección queda guardada para la próxima vez.
         </p>

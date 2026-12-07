@@ -77,3 +77,9 @@
 - [x] Un solo refresco por guardado; imputados y anotaciones en paralelo
 - [x] Cambio de pantalla sin espera de animación; pantallas pesadas separadas y precargadas
 - [ ] Medir la mejora dentro de una oficina real (bloqueado: sin sesión en Supabase externo)
+
+## Ajustes de interfaz del dashboard (2026-12-07)
+- [x] Unificar los controles del dashboard y mover subestados al botón central
+- [x] Apilar tema arriba del usuario solo en escritorio
+- [x] Compilación, ocho pruebas de filtros y selector central aislado comprobados
+- [ ] Verificar dashboard completo y ubicación del tema dentro de una oficina (requiere sesión)

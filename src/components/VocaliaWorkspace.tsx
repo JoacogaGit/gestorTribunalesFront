@@ -15,8 +15,7 @@ import EmptyState from "@/components/EmptyState";
 import CausaFormDialog from "@/components/forms/CausaFormDialog";
 
 import { toast } from "sonner";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { Filter, X, Scale, RefreshCw, CheckCircle2, HelpCircle, Eye, EyeOff, Plus, Lock } from "lucide-react";
+import { X, Scale, RefreshCw, CheckCircle2, HelpCircle, Eye, EyeOff, Plus, Lock } from "lucide-react";
 import { useCausasPorEstado } from "@/hooks/useCausasPorEstado";
 import { useCausasFlagrancia } from "@/hooks/useCausasFlagrancia";
 import { useCausasPorMarca } from "@/hooks/useCausasPorMarca";
@@ -212,7 +211,6 @@ const COLUMNA_PRIORITARIA: Partial<Record<DashboardBaseFilter, string>> = {
   eventos30d: "eventosConFecha",
 };
 
-const FILTROS_JUDICIAL: DashboardBaseFilter[] = ["all", "tramite", "detenidos", "rebeldes", "sjp", "recursos", "eventos30d"];
 
 /** true si la causa tiene algún vencimiento propio dentro de los próximos 30 días. */
 function tieneVencimientoProximo(c: Causa): boolean {
@@ -232,7 +230,6 @@ function tieneVencimientoProximo(c: Causa): boolean {
     return t >= desde && t <= hasta;
   });
 }
-const FILTROS_ESTUDIO: DashboardBaseFilter[] = ["all", "instruccion", "elevadas", "recurridas", "detenidos"];
 
 export default function VocaliaWorkspace({ onBack, user, onLogout, onUpdateUser }: Props) {
   const { vocalia, setVocalia } = useVocaliaActual();
@@ -724,15 +721,17 @@ export default function VocaliaWorkspace({ onBack, user, onLogout, onUpdateUser 
               <HelpCircle className="h-4 w-4" />
             </button>
             <SuperadminLink variant="compact" />
-            <ThemeToggle />
             <NotificationBell />
-            <UserMenu
-              email={user.email}
-              name={user.name}
-              onLogout={onLogout}
-              onUpdateProfile={onUpdateUser}
-              onAbandonarTribunal={tribunalId ? () => abandonarRef.current?.start() : undefined}
-            />
+            <div className="flex flex-col items-end gap-1">
+              <ThemeToggle />
+              <UserMenu
+                email={user.email}
+                name={user.name}
+                onLogout={onLogout}
+                onUpdateProfile={onUpdateUser}
+                onAbandonarTribunal={tribunalId ? () => abandonarRef.current?.start() : undefined}
+              />
+            </div>
           </div>
         </div>
         )}
@@ -819,73 +818,25 @@ export default function VocaliaWorkspace({ onBack, user, onLogout, onUpdateUser 
                   )}
                 </AnimatePresence>
                 <div className="flex justify-center py-1">
-                  <DashboardVisibilidad ocultos={ocultosDash} onChange={setOcultosDash} />
+                  <DashboardVisibilidad ocultos={ocultosDash} onChange={setOcultosDash}>
+                    {subestadosEspacio.subestados.length > 0 && (
+                      <div className="mt-4 border-t border-border pt-3">
+                        <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Por subestado</p>
+                        <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-muted">
+                          <input type="checkbox" checked={subestadosDash.length === 0} onChange={() => setSubestadosDash([])} className="accent-primary" />
+                          Todos
+                        </label>
+                        {subestadosEspacio.subestados.map((se) => (
+                          <label key={se.id} className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-muted">
+                            <input type="checkbox" checked={subestadosDash.includes(se.nombre)} onChange={() => toggleSubestadoDash(se.nombre)} className="accent-primary" />
+                            <span className="min-w-0 break-words">{se.nombre}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </DashboardVisibilidad>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground bg-card/80 border border-border/60 rounded-full shadow-soft transition-colors">
-                      <Filter className="w-3.5 h-3.5" />
-                      Filtrar: <span className="text-foreground font-semibold">{labelFiltro(dashFilter)}</span>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-56">
-                      <DropdownMenuLabel className="text-xs">Filtrar por lista</DropdownMenuLabel>
-                      <DropdownMenuSeparator />
-                      {(esEstudio ? FILTROS_ESTUDIO : FILTROS_JUDICIAL).map((f) => (
-                        <DropdownMenuItem
-                          key={f}
-                          onSelect={() => setDashFilter(f)}
-                          className={`text-xs ${dashFilter === f ? "bg-primary/10 text-primary" : ""}`}
-                        >
-                          {dashFilterLabels[f]}
-                        </DropdownMenuItem>
-                      ))}
-                      {estadisticasCustom.estadisticas.length > 0 && (
-                        <>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuLabel className="text-xs">Personalizadas</DropdownMenuLabel>
-                          {estadisticasCustom.estadisticas.map((e) => (
-                            <DropdownMenuItem
-                              key={e.id}
-                              onSelect={() => setDashFilter(`custom:${e.id}`)}
-                              className={`text-xs ${dashFilter === `custom:${e.id}` ? "bg-primary/10 text-primary" : ""}`}
-                            >
-                              {e.nombre}
-                            </DropdownMenuItem>
-                          ))}
-                        </>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  {subestadosEspacio.subestados.length > 0 && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border shadow-soft transition-colors ${
-                          subestadosDash.length > 0
-                            ? "bg-primary/10 border-primary/40 text-primary"
-                            : "bg-card/80 border-border/60 text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        <Filter className="w-3.5 h-3.5" />
-                        {subestadosDash.length > 0
-                          ? `Subestados: ${subestadosDash.length === 1 ? subestadosDash[0] : subestadosDash.length}`
-                          : "Subestados"}
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="start" className="w-56">
-                        <DropdownMenuLabel className="text-xs">Subestados de trámite</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setSubestadosDash([]); }} className="text-xs flex items-center gap-2">
-                          <input type="checkbox" readOnly checked={subestadosDash.length === 0} className="accent-primary" />
-                          Todos
-                        </DropdownMenuItem>
-                        {subestadosEspacio.subestados.map((se) => (
-                          <DropdownMenuItem key={se.id} onSelect={(e) => { e.preventDefault(); toggleSubestadoDash(se.nombre); }} className="text-xs flex items-center gap-2">
-                            <input type="checkbox" readOnly checked={subestadosDash.includes(se.nombre)} className="accent-primary" />
-                            <span className="truncate">{se.nombre}</span>
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
                   {dashFilter !== "all" && (
                     <button
                       onClick={() => setDashFilter("all")}
@@ -910,6 +861,7 @@ export default function VocaliaWorkspace({ onBack, user, onLogout, onUpdateUser 
                     causas={dashCausas}
                     title={esEstudio && dashFilter === "all" ? "Todas las causas del estudio" : `Causas — ${labelFiltro(dashFilter)}`}
                     listKey="todas"
+                    ocultarFiltrosEstado
                     allCausas={dashCausas}
                     onMutated={dashCausasRemote.refetch}
                     onNavigateToConexa={navigateToCausa}
